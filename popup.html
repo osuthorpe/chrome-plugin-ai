@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 400px;
+      max-height: 580px;
+      overflow-y: auto;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0a0a0a;
+      color: #e5e5e5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      padding: 20px;
+      text-align: center;
+      border-bottom: 1px solid #333;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .section {
+      padding: 16px 20px;
+      border-bottom: 1px solid #222;
+    }
+
+    .section h2 {
+      font-size: 13px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+    }
+
+    /* ── Pattern Reference ── */
+
+    .pattern-ref { list-style: none; }
+
+    .pattern-ref li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 6px 0;
+      font-size: 12px;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .pattern-ref li:last-child { border-bottom: none; }
+
+    .pattern-ref-emoji {
+      font-size: 14px;
+      width: 20px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .pattern-ref-text { flex: 1; }
+    .pattern-ref-name { font-weight: 600; color: #ccc; }
+
+    .pattern-ref-desc {
+      color: #666;
+      font-size: 11px;
+      margin-top: 1px;
+    }
+
+    .pattern-ref-severity {
+      font-size: 9px;
+      padding: 1px 5px;
+      border-radius: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .sev-hard { background: #2a1010; color: #f87171; }
+    .sev-medium { background: #2a1f0a; color: #fbbf24; }
+    .sev-soft { background: #1a1a2e; color: #818cf8; }
+
+    .footer {
+      padding: 10px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #555;
+      font-style: italic;
+    }
+
+    /* ── AI Status ── */
+
+    .ai-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .ai-dot-on { background: #22c55e; }
+    .ai-dot-download { background: #f59e0b; }
+    .ai-dot-off { background: #555; }
+
+    .ai-label {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .ai-download-btn {
+      margin-top: 8px;
+      padding: 6px 12px;
+      background: #1a3a1a;
+      color: #4ade80;
+      border: 1px solid #4ade80;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .ai-download-btn:hover { background: #1a4a1a; }
+    .ai-download-btn:disabled { opacity: 0.5; cursor: default; }
+
+    /* ── API Key ── */
+
+    .ai-key-section {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #222;
+    }
+
+    .ai-key-label {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 6px;
+    }
+
+    .ai-key-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .ai-key-input {
+      flex: 1;
+      padding: 6px 10px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 6px;
+      color: #e5e5e5;
+      font-size: 12px;
+      font-family: inherit;
+    }
+
+    .ai-key-input:focus {
+      outline: none;
+      border-color: #f97316;
+    }
+
+    .ai-key-btn {
+      padding: 6px 12px;
+      background: #1a3a1a;
+      color: #4ade80;
+      border: 1px solid #4ade80;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .ai-key-btn:hover { background: #1a4a1a; }
+
+    .ai-key-btn-danger {
+      background: #2a1010;
+      color: #f87171;
+      border-color: #f87171;
+    }
+
+    .ai-key-btn-danger:hover { background: #3a1515; }
+
+    .ai-key-saved {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #4ade80;
+    }
+
+    .ai-key-status {
+      font-size: 11px;
+      color: #888;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>LinkedIn BS Detector</h1>
+    <p>Detects formulaic rhetoric &amp; engagement slop</p>
+  </div>
+
+  <div class="section" id="aiSection">
+    <h2>AI</h2>
+    <div class="ai-status-row">
+      <span class="ai-dot ai-dot-off" id="aiDot"></span>
+      <span class="ai-label" id="aiLabel">Checking...</span>
+    </div>
+    <div id="aiAction"></div>
+    <div class="ai-key-section">
+      <div class="ai-key-label">Gemini API Key</div>
+      <div id="aiKeyArea"></div>
+      <div class="ai-key-status" id="aiKeyStatus"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>What It Looks For</h2>
+    <ul class="pattern-ref">
+      <li>
+        <span class="pattern-ref-emoji">1️⃣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">False Insider</div>
+          <div class="pattern-ref-desc">"Nobody tells you about X"</div>
+        </div>
+        <span class="pattern-ref-severity sev-medium">med</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">2️⃣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Performative Observation</div>
+          <div class="pattern-ref-desc">"Most marketers do X badly"</div>
+        </div>
+        <span class="pattern-ref-severity sev-medium">med</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">3️⃣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Noticing Verbs</div>
+          <div class="pattern-ref-desc">"I see this constantly"</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">4️⃣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Self-Referential Simplicity</div>
+          <div class="pattern-ref-desc">"The answer is simple"</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">5️⃣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Hypophora</div>
+          <div class="pattern-ref-desc">"So what happened?" then answers it</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">6️⃣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Staccato Broetry</div>
+          <div class="pattern-ref-desc">Short. Punchy. Mechanical.</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">7️⃣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Resume Authority</div>
+          <div class="pattern-ref-desc">"After 20 years in the industry..."</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">🎣</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Engagement Bait (Hard)</div>
+          <div class="pattern-ref-desc">"Comment GROWTH and I'll DM you"</div>
+        </div>
+        <span class="pattern-ref-severity sev-hard">hard</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">💬</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Engagement CTA (Soft)</div>
+          <div class="pattern-ref-desc">"What do you think?"</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">🎺</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Humble Brag</div>
+          <div class="pattern-ref-desc">"I'm thrilled to announce..."</div>
+        </div>
+        <span class="pattern-ref-severity sev-medium">med</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">🥺</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Fake Vulnerability</div>
+          <div class="pattern-ref-desc">"I was scared to post this but..."</div>
+        </div>
+        <span class="pattern-ref-severity sev-medium">med</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">🦋</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Transformation Narrative</div>
+          <div class="pattern-ref-desc">"What started as X is now Y"</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">📢</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Meta-Narration</div>
+          <div class="pattern-ref-desc">"Before you scroll past..." / "Read that again."</div>
+        </div>
+        <span class="pattern-ref-severity sev-medium">med</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">🔄</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">"It's Not X, It's Y"</div>
+          <div class="pattern-ref-desc">The reframe every AI reaches for</div>
+        </div>
+        <span class="pattern-ref-severity sev-medium">med</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">🔁</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Anaphora</div>
+          <div class="pattern-ref-desc">We've all... We've all... We've all...</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">〰️</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Em-Dash Overuse</div>
+          <div class="pattern-ref-desc">Way too many em-dashes</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">🔢</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Emoji Number Lists</div>
+          <div class="pattern-ref-desc">1️⃣ 2️⃣ 3️⃣ engagement formatting</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+      <li>
+        <span class="pattern-ref-emoji">𝗕</span>
+        <div class="pattern-ref-text">
+          <div class="pattern-ref-name">Faux-Bold Unicode</div>
+          <div class="pattern-ref-desc">Math characters to fake bold</div>
+        </div>
+        <span class="pattern-ref-severity sev-soft">soft</span>
+      </li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <p>These patterns &ne; AI. But AI or not, it's lazy writing.</p>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
